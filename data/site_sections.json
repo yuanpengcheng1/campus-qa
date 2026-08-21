@@ -1,0 +1,99 @@
+{
+  "base_url": "https://www.xhsysu.edu.cn",
+  "sections": {
+    "学校概况": [
+      "xxgk/xxjj.htm",
+      "xxgk/xxld.htm",
+      "xxgk/xxxx.htm",
+      "xxgk/xxxg.htm",
+      "xxgk/xyfg.htm",
+      "jgsz/jydw.htm"
+    ],
+    "招生信息": [
+      "https://zsb.xhsysu.edu.cn/zsxx.htm",
+      "https://zsb.xhsysu.edu.cn/zsxx/zsdt.htm",
+      "https://zsb.xhsysu.edu.cn/zsxx/zsjh.htm",
+      "https://zsb.xhsysu.edu.cn/zsxx/zszc.htm",
+      "https://zsb.xhsysu.edu.cn/zsxx/lnsj.htm"
+    ],
+    "院系专业": [
+      "https://zsb.xhsysu.edu.cn/yxjs.htm"
+    ],
+    "通知公告": [
+      "https://xhnews.xhsysu.edu.cn/tzgg.htm"
+    ],
+    "校园新闻": [
+      "https://xhnews.xhsysu.edu.cn/index/xhyw.htm",
+      "https://xhnews.xhsysu.edu.cn/index/xydt.htm"
+    ],
+    "新华特色": [
+      "https://xhnews.xhsysu.edu.cn/xhts/tsxx.htm",
+      "https://xhnews.xhsysu.edu.cn/xhts/tszy.htm",
+      "https://xhnews.xhsysu.edu.cn/xhts/tskc.htm",
+      "https://xhnews.xhsysu.edu.cn/xhts/pphd.htm",
+      "https://xhnews.xhsysu.edu.cn/xhts/xsfc.htm",
+      "https://xhnews.xhsysu.edu.cn/xhts/yxfc.htm"
+    ],
+    "科研动态": [
+      "https://www.xhsysu.edu.cn/kxyj/kyjg.htm"
+    ],
+    "新华讲坛": [
+      "https://www.xhsysu.edu.cn/xhjt/xzjt.htm",
+      "https://www.xhsysu.edu.cn/xhjt/jzjt.htm",
+      "https://www.xhsysu.edu.cn/xhjt/qnjsjt.htm",
+      "https://www.xhsysu.edu.cn/xhjt/xzjt1.htm",
+      "https://www.xhsysu.edu.cn/xhjt/qyjjt.htm"
+    ],
+    "国际交流": [
+      "https://www.xhsysu.edu.cn/index/gjjl.htm"
+    ],
+    "图书馆": [
+      "http://library.xhsysu.edu.cn/xwgg1/tzgg.htm",
+      "http://library.xhsysu.edu.cn/jzyhd1/jzyg.htm"
+    ],
+    "教务通知": [
+      "https://jwc.xhsysu.edu.cn/jxyx/jxap.htm",
+      "https://jwc.xhsysu.edu.cn/jxyx/xkgl.htm",
+      "https://jwc.xhsysu.edu.cn/jxyx/zxbx.htm",
+      "https://jwc.xhsysu.edu.cn/jxyx/rcpyfa.htm",
+      "https://jwc.xhsysu.edu.cn/jxyx/xnks.htm",
+      "https://jwc.xhsysu.edu.cn/jxyx/dxyysljks.htm",
+      "https://jwc.xhsysu.edu.cn/jxyx/jsjdjks.htm",
+      "https://jwc.xhsysu.edu.cn/jxyx/qtks.htm",
+      "https://jwc.xhsysu.edu.cn/jxyx/xfrdyzh.htm",
+      "https://jwc.xhsysu.edu.cn/bmgk/dzbhd.htm",
+      "https://jwc.xhsysu.edu.cn/bmgk/gkszyzz.htm",
+      "https://jwc.xhsysu.edu.cn/index/xwdt.htm",
+      "https://jwc.xhsysu.edu.cn/index/tzgg.htm",
+      "https://jwc.xhsysu.edu.cn/index/jxcgzs.htm"
+    ],
+    "教务-教学研究": [
+      "https://jwc.xhsysu.edu.cn/jxyj/zyjs.htm",
+      "https://jwc.xhsysu.edu.cn/jxyj/kcjs.htm",
+      "https://jwc.xhsysu.edu.cn/jxyj/jcjs.htm",
+      "https://jwc.xhsysu.edu.cn/jxyj/jxcg.htm",
+      "https://jwc.xhsysu.edu.cn/jxyj/cxhzxtyr.htm"
+    ],
+    "教务-实践教学": [
+      "https://jwc.xhsysu.edu.cn/sjjx/dcxm.htm",
+      "https://jwc.xhsysu.edu.cn/sjjx/cyxy.htm",
+      "https://jwc.xhsysu.edu.cn/sjjx/xkjs.htm",
+      "https://jwc.xhsysu.edu.cn/sjjx/sjjxhd.htm",
+      "https://jwc.xhsysu.edu.cn/sjjx/bylw_sj_.htm",
+      "https://jwc.xhsysu.edu.cn/sjjx/sxsj.htm"
+    ],
+    "教务-学籍管理": [
+      "https://jwc.xhsysu.edu.cn/xjgl/xssc.htm",
+      "https://jwc.xhsysu.edu.cn/xjgl/xjyd.htm",
+      "https://jwc.xhsysu.edu.cn/xjgl/xyyj.htm",
+      "https://jwc.xhsysu.edu.cn/xjgl/fx.htm",
+      "https://jwc.xhsysu.edu.cn/xjgl/xjxwgs.htm"
+    ],
+    "教务-院系学工": [
+      "https://jwc.xhsysu.edu.cn/yxxhb/bjhd.htm",
+      "https://jwc.xhsysu.edu.cn/yxxhb/dsfc.htm",
+      "https://jwc.xhsysu.edu.cn/yxxhb/xsfc.htm",
+      "https://jwc.xhsysu.edu.cn/yxxhb/yxbtzgg.htm"
+    ]
+  }
+}

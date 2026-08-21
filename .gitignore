@@ -1,0 +1,45 @@
+# 敏感配置
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 向量数据库(本地运行时生成,体积大)
+vector_db/
+
+# 采集落盘(数据量大,按需提交)
+data/processed/
+data/raw/
+
+# 抓取探测/历史(运行痕迹,含站点链接信息)
+data/probe_*.json
+data/site_links_probe.json
+data/scrape_history.json
+data/*.bak
+
+# 录屏测试产物
+*.webm
+
+# 本机工具/配置
+.reasonix/
+reasonix.toml
+docs/superpowers/
+
+# 操作系统
+.DS_Store
+Thumbs.db

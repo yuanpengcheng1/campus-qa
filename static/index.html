@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园智能问答系统</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div class="brand-text">
+        <h1>Campus Q&amp;A</h1>
+        <p>校园信息智能问答系统</p>
+      </div>
+    </div>
+
+    <div class="status">
+      <div class="pill" id="kb-pill">
+        <span class="dot"></span><span id="kb-status">知识库统计中...</span>
+      </div>
+      <!-- P2-7: 重建按钮默认隐藏, 点击状态栏可见 -->
+      <button class="ghost" id="btn-rebuild" title="重建知识库" style="display:none">重建知识库</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- 空态 -->
+    <section class="empty" id="empty">
+      <div class="empty-inner">
+        <svg class="empty-art" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="46" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+          <circle cx="60" cy="60" r="34" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+          <path d="M60 26v68M26 60h68" stroke="currentColor" stroke-width="1.5" opacity="0.8"/>
+          <circle cx="60" cy="60" r="8" fill="currentColor"/>
+        </svg>
+        <h2>想了解校园里的哪件事？</h2>
+        <p>试试问「广州新华学院什么时候放暑假？」或「计算机专业有哪些课程？」</p>
+        <div class="suggestions">
+          <button class="chip" data-q="广州新华学院是什么时候放暑假的？">放假时间</button>
+          <button class="chip" data-q="计算机科学与技术专业有哪些课程？">专业课程</button>
+          <button class="chip" data-q="2024年招生有哪些专业？">招生专业</button>
+          <button class="chip" data-q="英语四六级什么时候报名？">四六级报名</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 对话流 -->
+    <section class="thread" id="thread" hidden></section>
+
+    <!-- 错误横幅 -->
+    <div class="toast" id="toast" hidden></div>
+  </main>
+
+  <footer class="composer">
+    <form id="chat-form" autocomplete="off">
+      <label class="sr-only" for="question">输入问题</label>
+      <textarea id="question" placeholder="输入你想了解的校园信息..." maxlength="500" rows="1" required></textarea>
+      <button type="submit" class="send" id="send-btn" aria-label="发送">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 12h13M13 7l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </form>
+    <p class="composer-note">基于 RAG 与 DeepSeek，回答仅依据校内资料。</p>
+  </footer>
+
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
