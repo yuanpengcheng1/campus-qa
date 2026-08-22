@@ -37,3 +37,13 @@ def test_chat_stream_returns_sse_events(client):
     # 结束事件应为 {"done": true, ...}，容忍 JSON 键值间可能存在的空格
     import re
     assert re.search(r'"done"\s*:\s*true', body) is not None
+    # 流式 done 事件应携带检索过程 trace
+    assert '"trace"' in body
+
+
+def test_chat_non_stream_returns_trace(client):
+    r = client.post("/api/chat", json={"question": "广州新华学院的简介是什么？"})
+    assert r.status_code == 200
+    body = r.json()
+    assert "trace" in body
+    assert isinstance(body["trace"], dict)

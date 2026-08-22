@@ -64,7 +64,7 @@ async def main() -> int:
     print("\n===== RAG 问答(离线兜底模式)=====")
     for q in QUESTIONS:
         result = await rag.answer(q)
-        flag = {"rag": "有资料", "refuse": "拒答兜底", "error": "错误"}[result.mode]
+        flag = {"rag": "有资料", "open": "自由回答", "refuse": "拒答兜底", "error": "错误"}[result.mode]
         print(f"  Q: {q}  [{flag} {result.elapsed_ms}ms]")
         print(f"     A: {result.answer[:80]}...")
         print(f"     来源: {[s['title'] for s in result.sources]}")

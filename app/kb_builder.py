@@ -101,6 +101,16 @@ class KnowledgeBaseBuilder:
         self.kb.record_embedder(self.embedder.name, self.embedder.dimension)
         self.kb.add_chunks(chunks, embeddings)
 
+        # 同步重建 BM25 稀疏索引(失败不影响主流程)
+        try:
+            from .bm25 import Bm25Index
+
+            bm25 = Bm25Index()
+            bm25.build(chunks)
+            bm25.save()
+        except Exception as e:  # noqa: BLE001
+            logger.warning("BM25 索引重建失败(混合检索将退化为单路): %s", e)
+
         report.mode = mode
         report.docs = len(pages)
         report.chunks = len(chunks)

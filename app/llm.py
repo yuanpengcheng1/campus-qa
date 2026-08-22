@@ -105,13 +105,14 @@ class DeepSeekLLM:
         question: str,
         history: list[dict] | None = None,
         temperature: float = 0.4,
-        max_tokens: int = 1024,
+        max_tokens: int | None = None,
     ) -> str:
         """无相关资料时,让大模型用自身知识/常识回答,并实事求是。
 
         - 配置了 API Key:调用 DeepSeek 自由回答(常识兑底/不知道时明说);
         - 未配置 Key:退回纯本地规则回答。
         """
+        max_tokens = max_tokens or Config.LLM_MAX_TOKENS
         if not self.available:
             return (
                 "当前知识库中没有检索到与「{0}」直接相关的校园官方资料,"
@@ -137,7 +138,7 @@ class DeepSeekLLM:
         contexts: list[dict],
         history: list[dict] | None = None,
         temperature: float = 0.3,
-        max_tokens: int = 1024,
+        max_tokens: int | None = None,
     ) -> str:
         """
         根据检索到的资料生成回答。
@@ -145,6 +146,7 @@ class DeepSeekLLM:
         contexts: 检索结果列表(RetrievedDoc),包含 text/title/category/url。
         history:  可选的多轮对话历史。
         """
+        max_tokens = max_tokens or Config.LLM_MAX_TOKENS
         if not self.available:
             return await self._fallback_answer(question, contexts)
 
@@ -175,9 +177,10 @@ class DeepSeekLLM:
         contexts: list[dict] | None = None,
         history: list[dict] | None = None,
         temperature: float = 0.3,
-        max_tokens: int = 1024,
+        max_tokens: int | None = None,
     ) -> AsyncIterator[str]:
         """流式生成。contexts 非空走资料问答,为空走自由回答;无 Key 时 yield 整段兜底。"""
+        max_tokens = max_tokens or Config.LLM_MAX_TOKENS
         if not self.available or not self.api_key:
             yield self._fallback_answer(question, contexts or [])
             return

@@ -170,6 +170,86 @@
     return bar;
   }
 
+  /* ---------- 检索过程面板(混合检索可视化) ---------- */
+  const STAGE_NAMES = {
+    vectorize: "向量化",
+    vector: "向量检索",
+    bm25: "关键词检索(BM25)",
+    rrf_fusion: "结果融合(RRF)",
+    rerank: "重排序",
+  };
+  const RERANK_MODES = {
+    local: "本地模型重排",
+    skipped_no_model: "未配置重排模型,已跳过",
+    skipped_error: "重排失败,已降级",
+    disabled: "重排未启用",
+  };
+
+  function buildTracePanel(trace) {
+    const stages = (trace && trace.stages) || [];
+    const cands = (trace && trace.candidates) || [];
+    if (!stages.length && !cands.length) return "";
+    const totalMs = stages.reduce((a, s) => a + (s.elapsed_ms || 0), 0) || 1;
+
+    const stageRows = stages
+      .map((s) => {
+        const name = STAGE_NAMES[s.name] || s.name;
+        const w = Math.max(2, Math.round(((s.elapsed_ms || 0) / totalMs) * 100));
+        const extra =
+          s.hits != null
+            ? `${s.hits} 条`
+            : s.candidates != null
+              ? `${s.candidates} 条`
+              : "";
+        return `<div class="trace-stage">
+          <span class="trace-stage-name">${name}${extra ? `<em>${extra}</em>` : ""}</span>
+          <span class="trace-stage-bar"><i style="width:${w}%"></i></span>
+          <span class="trace-stage-ms">${s.elapsed_ms}ms</span>
+        </div>`;
+      })
+      .join("");
+
+    const modeText = RERANK_MODES[trace.rerank_mode] || trace.rerank_mode || "";
+    const modeBadge = modeText
+      ? `<div class="trace-mode">重排:${escapeHtml(modeText)}</div>`
+      : "";
+
+    const candRows = cands
+      .map((c) => {
+        const rb = c.rank_before;
+        const ra = c.rank_after;
+        let move = "";
+        if (rb != null && ra != null) {
+          if (ra < rb) move = '<span class="trace-up" title="排名上升">↑</span>';
+          else if (ra > rb) move = '<span class="trace-down" title="排名下降">↓</span>';
+          else move = '<span class="trace-eq">=</span>';
+        }
+        const hit = rb != null && ra != null && ra <= 5 && rb > 5 ? " trace-top" : "";
+        return `<tr class="${hit}">
+          <td class="trace-rank">${rb != null ? `${rb}→${ra}` : "-"} ${move}</td>
+          <td class="trace-title">${escapeHtml(c.title || "")}</td>
+          <td>${c.score_dense != null ? c.score_dense.toFixed(2) : "-"}</td>
+          <td>${c.score_sparse != null ? c.score_sparse.toFixed(1) : "-"}</td>
+          <td>${c.score_rrf != null ? c.score_rrf.toFixed(4) : "-"}</td>
+        </tr>`;
+      })
+      .join("");
+
+    return `<details class="trace-panel">
+      <summary>检索过程 <span class="trace-total">共 ${totalMs}ms</span></summary>
+      ${modeBadge}
+      <div class="trace-stages">${stageRows}</div>
+      ${
+        candRows
+          ? `<table class="trace-table">
+          <thead><tr><th>排名</th><th>候选文档</th><th>向量分</th><th>关键词分</th><th>RRF 分</th></tr></thead>
+          <tbody>${candRows}</tbody>
+        </table>`
+          : ""
+      }
+    </details>`;
+  }
+
   /* ---------- 消息渲染 ---------- */
   function addMessage(role, html, meta) {
     empty.hidden = true;
@@ -199,7 +279,7 @@
 
   function scrollBottom() {
     requestAnimationFrame(() => {
-      thread.scrollTop = thread.scrollHeight;
+      // 整页滚动:滚到文档底部,最新消息出现在吸底输入框上方
       window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
     });
   }
@@ -290,6 +370,7 @@
     typing.appendChild(stopBtn);
 
     let lastSources = [];
+    let lastTrace = null;
 
     try {
       let mode = "";
@@ -308,6 +389,7 @@
           mode = done.mode || "";
           sources = done.sources || [];
           lastSources = sources;
+          lastTrace = done.trace || null;
         }
       } catch (streamErr) {
         if (stopped || streamErr.name === "AbortError") {
@@ -321,6 +403,7 @@
           mode = data.mode || "";
           sources = data.sources || [];
           lastSources = sources;
+          lastTrace = data.trace || null;
         }
       }
 
@@ -344,6 +427,10 @@
           });
         });
       }
+
+      // 检索过程面板（混合检索可视化,默认折叠）
+      const traceHtml = buildTracePanel(lastTrace);
+      if (traceHtml) typing.insertAdjacentHTML("beforeend", traceHtml);
 
       // 操作条（放在 bubble 旁边, 不塞进 bubble 里）
       const bar = buildActionBar(typing, acc, lastSources, q);

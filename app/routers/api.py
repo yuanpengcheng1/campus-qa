@@ -42,7 +42,7 @@ def get_builder() -> KnowledgeBaseBuilder:
 @router.post("/chat", response_model=ChatResponse, summary="智能问答")
 async def chat(req: ChatRequest, rag: RagService = Depends(get_rag)):
     """接收学生问题,返回 RAG 生成的回答与信息来源。"""
-    result = await rag.answer(req.question)
+    result = await rag.answer(req.question, history=req.history)
     return ChatResponse(
         question=result.question,
         answer=result.answer,
@@ -59,6 +59,7 @@ async def chat(req: ChatRequest, rag: RagService = Depends(get_rag)):
         has_relevant=result.has_relevant,
         mode=result.mode,
         elapsed_ms=result.elapsed_ms,
+        trace=result.trace,
     )
 
 

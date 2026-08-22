@@ -30,6 +30,7 @@ class ChatResponse(BaseModel):
     has_relevant: bool
     mode: str  # rag | open | refuse | error
     elapsed_ms: int
+    trace: dict[str, Any] = {}  # 检索过程明细(混合检索)
 
 
 class RebuildResponse(BaseModel):

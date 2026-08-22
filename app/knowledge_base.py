@@ -100,7 +100,7 @@ class ChromaKnowledgeBase:
     ) -> list[dict[str, Any]]:
         """
         返回与 query_embedding 最相似的文本块,按相似度降序。
-        每项:{"text","title","category","url","updated_at","distance","score"}
+        每项:{"chunk_id","text","title","category","url","updated_at","distance","score"}
         score = 1 - cosine_distance,越接近 1 越相关。
         """
         top_k = top_k or Config.RETRIEVE_TOP_K
@@ -115,9 +115,11 @@ class ChromaKnowledgeBase:
         docs = (res.get("documents") or [[]])[0]
         metas = (res.get("metadatas") or [[]])[0]
         dists = (res.get("distances") or [[]])[0]
-        for doc, meta, dist in zip(docs, metas, dists):
+        ids = (res.get("ids") or [[]])[0]
+        for doc, meta, dist, cid in zip(docs, metas, dists, ids):
             items.append(
                 {
+                    "chunk_id": cid,
                     "text": doc,
                     "title": meta.get("title", ""),
                     "category": meta.get("category", ""),
@@ -128,6 +130,30 @@ class ChromaKnowledgeBase:
                 }
             )
         return items
+
+    def get_by_ids(self, ids: list[str]) -> dict[str, dict[str, Any]]:
+        """
+        按 chunk_id 批量取文档(供混合检索补全稀疏路独有候选的信息)。
+        返回 {chunk_id: {"text","title","category","url","updated_at"}}。
+        """
+        if not ids:
+            return {}
+        data = self._collection.get(
+            ids=ids, include=["documents", "metadatas"]
+        )
+        result: dict[str, dict[str, Any]] = {}
+        got_ids = data.get("ids") or []
+        docs = data.get("documents") or []
+        metas = data.get("metadatas") or []
+        for cid, doc, meta in zip(got_ids, docs, metas):
+            result[cid] = {
+                "text": doc,
+                "title": meta.get("title", ""),
+                "category": meta.get("category", ""),
+                "url": meta.get("url", ""),
+                "updated_at": meta.get("updated_at", ""),
+            }
+        return result
 
     # ---------- 统计 ----------
     def count(self) -> int:

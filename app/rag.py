@@ -36,6 +36,8 @@ class AnswerResult:
     has_relevant: bool = False
     mode: str = "refuse"  # rag | refuse | error
     elapsed_ms: int = 0
+    # 检索过程明细(混合检索):各阶段耗时 / 候选 / 重排模式
+    trace: dict = field(default_factory=dict)
 
 
 class RagService:
@@ -61,11 +63,11 @@ class RagService:
             for d in docs
         ]
 
-    def _prepare(self, question: str) -> tuple[list[RetrievedDoc], list[RetrievedDoc]]:
-        """检索 + 相关性判定,供流式/非流式共用。"""
-        docs = self.retriever.search(question)
+    def _prepare(self, question: str) -> tuple[list[RetrievedDoc], list[RetrievedDoc], dict]:
+        """检索 + 相关性判定,供流式/非流式共用。返回 (docs, relevant, trace)。"""
+        docs, trace = self.retriever.retrieve(question)
         relevant = [d for d in docs if d.relevant]
-        return docs, relevant
+        return docs, relevant, trace
 
     async def answer(self, question: str, history: list[dict] | None = None) -> AnswerResult:
         t0 = time.perf_counter()
@@ -78,8 +80,7 @@ class RagService:
             )
 
         try:
-            docs = self.retriever.search(question)
-            relevant = [d for d in docs if d.relevant]
+            docs, relevant, trace = self._prepare(question)
 
             if not relevant:
                 # —— 知识库未命中:调用大模型用自身知识/常识自由回答 ——
@@ -96,6 +97,7 @@ class RagService:
                     sources=self._build_sources(docs),
                     has_relevant=False,
                     mode=mode,
+                    trace=trace,
                 )
             else:
                 answer = await self.llm.generate(
@@ -109,6 +111,7 @@ class RagService:
                     sources=self._build_sources(relevant),
                     has_relevant=True,
                     mode="rag",
+                    trace=trace,
                 )
         except Exception as e:  # noqa: BLE001
             logger.exception("问答流程异常")
@@ -142,18 +145,28 @@ class RagService:
             }
             return
         try:
-            _, relevant = self._prepare(question)
+            _, relevant, trace = self._prepare(question)
             contexts = [d.__dict__ for d in relevant]
             if not relevant:
                 async for delta in self.llm.generate_stream(question, None, history=history):
                     if delta:
                         yield {"delta": delta}
-                yield {"done": True, "mode": "open", "sources": self._build_sources([])}
+                yield {
+                    "done": True,
+                    "mode": "open",
+                    "sources": self._build_sources([]),
+                    "trace": trace,
+                }
             else:
                 async for delta in self.llm.generate_stream(question, contexts, history=history):
                     if delta:
                         yield {"delta": delta}
-                yield {"done": True, "mode": "rag", "sources": self._build_sources(relevant)}
+                yield {
+                    "done": True,
+                    "mode": "rag",
+                    "sources": self._build_sources(relevant),
+                    "trace": trace,
+                }
         except Exception as e:  # noqa: BLE001
             logger.exception("流式问答流程异常")
             yield {"error": f"系统开小差了:{e}"}

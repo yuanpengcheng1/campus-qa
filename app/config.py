@@ -31,6 +31,8 @@ class Config:
     PROCESSED_DIR = BASE_DIR / "data" / "processed"
     VECTOR_DB_DIR = BASE_DIR / "vector_db"
     STATIC_DIR = BASE_DIR / "static"
+    # BM25 稀疏检索索引持久化路径(知识库重建时同步重建)
+    BM25_INDEX_PATH = BASE_DIR / "data" / "bm25_index.pkl"
 
     # ---------- DeepSeek 大模型 ----------
     DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
@@ -45,6 +47,24 @@ class Config:
     RETRIEVE_TOP_K: int = int(os.getenv("RETRIEVE_TOP_K", "5"))
     # 低于该阈值的检索结果视为"无相关资料",触发拒答兜底
     RETRIEVE_MIN_SCORE: float = float(os.getenv("RETRIEVE_MIN_SCORE", "0.15"))
+
+    # ---------- 混合检索(BM25 + 向量 + RRF 融合) ----------
+    # 总开关:false 时走原单路向量检索
+    HYBRID_ENABLED: bool = _get_bool("HYBRID_ENABLED", True)
+    # RRF 融合常数(k 越小,排名靠前的文档权重越大)
+    RRF_K: int = int(os.getenv("RRF_K", "60"))
+    # RRF 融合后送入重排的候选数
+    RETRIEVE_CANDIDATES: int = int(os.getenv("RETRIEVE_CANDIDATES", "20"))
+
+    # ---------- 本地重排序(gte-reranker) ----------
+    # 开关:false 时跳过重排,按 RRF 顺序直取
+    RERANK_ENABLED: bool = _get_bool("RERANK_ENABLED", True)
+    # 模型名(未配置本地路径时的回退,需可访问 HuggingFace)
+    RERANK_MODEL: str = os.getenv(
+        "RERANK_MODEL", "Alibaba-NLP/gte-reranker-modernbert-base"
+    )
+    # 本地模型目录(用户下载后指定,优先于模型名);空则尝试按模型名加载
+    RERANK_LOCAL_PATH: str = os.getenv("RERANK_LOCAL_PATH", "")
 
     # ---------- Chroma 集合 ----------
     CHROMA_COLLECTION: str = os.getenv("CHROMA_COLLECTION", "campus_knowledge")
@@ -71,6 +91,10 @@ class Config:
     # ---------- 多轮对话 ----------
     HISTORY_MAX_TURNS: int = int(os.getenv("HISTORY_MAX_TURNS", "8"))
     HISTORY_MAX_CHARS: int = int(os.getenv("HISTORY_MAX_CHARS", "2000"))
+
+    # ---------- 大模型生成上限 ----------
+    # 回答的最大 token 数;列举型长回答(如全部专业)容易触顶被截断,必要时调大
+    LLM_MAX_TOKENS: int = int(os.getenv("LLM_MAX_TOKENS", "2048"))
 
     # Embedding 参考维度(实际以模型为准)
     EMBEDDING_DIM: int = 384
